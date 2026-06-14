@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sore hari seorang koki</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { 'accent-primary': '#FF9F43', 'brand-blue': '#2B2A7A', 'brand-yellow': '#F2A922', 'wood-earth': '#8D5B4C' }, fontFamily: { fredoka: ['Fredoka', 'sans-serif'], nunito: ['Nunito', 'sans-serif'] }, keyframes: { bounceIn: { '0%': { opacity: 0, transform: 'scale(0.5)' }, '100%': { transform: 'scale(1)' } } }, animation: { 'bounce-in': 'bounceIn 0.5s ease-out forwards' } } } }</script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body class="font-fredoka m-0 p-0 w-screen h-screen overflow-hidden bg-gray-900">
+    <div id="app" class="w-full h-full relative flex flex-col p-6 z-0 overflow-hidden">
+        <!-- Indikator Jejak Pahlawan (HUD Box Interaktif - Persegi Panjang) -->
+        <div
+            class="absolute top-6 left-6 z-50 w-[230px] h-[75px] md:w-[290px] md:h-[95px] rounded-2xl border-4 border-brand-yellow shadow-2xl overflow-hidden flex items-center p-2 md:p-3 select-none bg-cover bg-center electric-aura"
+            :style="{ backgroundImage: 'url(' + (selectedChar === 'cowo' ? 'assets/hud_bg.png' : 'assets/hud_bg_girl.png') + ')' }">
+            
+            <!-- Dark Overlay untuk Keterbacaan Teks -->
+            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent z-0 pointer-events-none"></div>
+
+            <!-- Konten HUD (Row) -->
+            <div class="relative z-10 flex items-center gap-2 md:gap-3 w-full h-full">
+                <!-- Sisi Kiri: Medali Mengesankan -->
+                <div class="shrink-0 flex items-center justify-center">
+                    <svg class="w-10 h-10 md:w-14 md:h-14 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Ribbons -->
+                        <path d="M 35,45 L 20,85 L 35,75 L 50,85 Z" fill="url(#redGrad)" />
+                        <path d="M 50,45 L 65,85 L 50,75 L 35,85 Z" fill="url(#blueGrad)" />
+                        <!-- Medal Body (Gold Circle) -->
+                        <circle cx="50" cy="45" r="30" fill="url(#goldGrad)" stroke="#8A560B" stroke-width="3" />
+                        <circle cx="50" cy="45" r="23" fill="url(#goldGradInner)" stroke="#FFFDF0" stroke-width="1.5" stroke-dasharray="2,2" />
+                        <!-- Star in Center -->
+                        <path d="M 50,28 L 54,37 L 64,39 L 57,46 L 59,56 L 50,51 L 41,56 L 43,46 L 36,39 L 46,37 Z" fill="#FFFFFF" filter="drop-shadow(0px 2px 3px rgba(0,0,0,0.3))" />
+                        <defs>
+                            <linearGradient id="goldGrad" x1="20" y1="15" x2="80" y2="75" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFEFAF" />
+                                <stop offset="50%" stop-color="#F2A922" />
+                                <stop offset="100%" stop-color="#8A560B" />
+                            </linearGradient>
+                            <linearGradient id="goldGradInner" x1="27" y1="22" x2="73" y2="68" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFFDF0" />
+                                <stop offset="30%" stop-color="#FFEFAF" />
+                                <stop offset="100%" stop-color="#D98200" />
+                            </linearGradient>
+                            <linearGradient id="redGrad" x1="20" y1="45" x2="50" y2="85" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FF5B5B" />
+                                <stop offset="100%" stop-color="#B71C1C" />
+                            </linearGradient>
+                            <linearGradient id="blueGrad" x1="35" y1="45" x2="65" y2="85" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#5B8EFF" />
+                                <stop offset="100%" stop-color="#1B3B8F" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <!-- Sisi Kanan: Info Teks -->
+                <div class="flex flex-col text-left justify-center flex-1">
+                    <span class="text-[8px] md:text-[10px] font-black text-white/90 uppercase tracking-widest drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.8)] leading-tight">Level Kepahlawanan</span>
+                    <span class="text-xs md:text-base font-black text-brand-yellow drop-shadow-[0_2px_3px_rgba(0,0,0,0.95)] leading-tight mt-0.5">4/4 : Berbagi Kebahagiaan</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Latar Belakang Jurnal Sore (Storytelling) -->
+        <video ref="storyVideo" autoplay playsinline @ended="handleVideoEnded" :poster="currentBackground" class="absolute inset-0 w-full h-full object-cover z-[-2]">
+            <source :src="currentVideo" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 bg-black/20 z-[-1] pointer-events-none transition-all duration-500"></div>
+
+        <!-- Banner Judul Atas -->
+
+
+        <!-- 
+            HOTSPOT DINAMIS: 
+            Jika cowo: Posisi agak ke kiri atas (di balik konter)
+            Jika cewe: Posisi agak ke tengah bawah (berdiri di depan)
+        -->
+        <button @click="triggerDialog" :class="[
+                'absolute cursor-pointer z-30 group rounded-[3rem] focus:outline-none transition-all duration-300',
+                selectedChar === 'cowo' 
+                    ? 'top-[20%] left-[5%] w-[30%] h-[70%] md:w-[25%]' 
+                    : 'top-[35%] left-[10%] w-[35%] h-[60%] md:left-[15%] md:w-[25%]'
+            ]">
+            <!-- Border tipis transparan yang akan menyala saat didekati kursor -->
+            <div
+                class="absolute inset-0 rounded-[3rem] bg-white/0 group-hover:bg-white/20 border-4 border-white/0 group-hover:border-white/50 transition-all duration-300">
+            </div>
+        </button>
+
+        <!-- Kotak Dialog Edukasi (Flash Bubble) -->
+        <div v-if="showDialog"
+            class="absolute bottom-16 right-6 md:right-16 w-[90%] max-w-xl aspect-[1.3/1] shrink-0 z-40 animate-bounce-in flex items-center justify-center p-8 md:p-12">
+            <!-- Background Flash Bubble (SVG) -->
+            <svg class="absolute inset-0 w-full h-full z-0 drop-shadow-[0_10px_20px_rgba(0,0,0,0.35)] filter drop-shadow(0_0_20px_rgba(242,169,34,0.6))" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="bubbleGrad" x1="50" y1="50" x2="450" y2="350" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFEFA6" />
+                        <stop offset="35%" stop-color="#FFC107" />
+                        <stop offset="100%" stop-color="#FF7A00" />
+                    </linearGradient>
+                    <linearGradient id="strokeGrad" x1="50" y1="50" x2="450" y2="350" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFDF0" />
+                        <stop offset="100%" stop-color="#D94B00" />
+                    </linearGradient>
+                </defs>
+                <path d="M 480.0 200.0L 450.8 204.9L 479.5 211.3L 458.2 215.2L 478.2 222.6L 448.4 224.2L 475.9 233.7L 454.1 235.2L 472.8 244.8L 442.9 243.2L 468.7 255.6L 446.7 254.6L 463.8 266.3L 434.4 261.5L 458.1 276.6L 436.3 273.2L 451.6 286.7L 422.9 278.8L 444.2 296.4L 422.9 290.6L 436.1 305.8L 408.7 294.9L 427.2 314.7L 406.8 306.6L 417.7 323.2L 392.1 309.5L 407.4 331.2L 388.3 320.9L 396.6 338.7L 373.1 322.3L 385.2 345.6L 367.5 333.3L 373.2 352.0L 352.3 333.3L 360.8 357.7L 344.9 343.6L 347.9 362.9L 329.8 342.1L 334.7 367.4L 320.8 351.6L 321.1 371.2L 306.0 348.7L 307.2 374.3L 295.6 357.3L 293.1 376.8L 281.4 352.9L 278.8 378.6L 269.7 360.4L 264.4 379.6L 256.3 354.8L 250.0 380.0L 243.4 361.1L 235.6 379.6L 231.1 354.2L 221.2 378.6L 217.3 359.2L 206.9 376.8L 206.2 351.1L 192.8 374.3L 191.7 354.8L 178.9 371.2L 181.9 345.7L 165.3 367.4L 167.0 347.9L 152.1 362.9L 158.8 338.0L 139.2 357.7L 143.6 338.7L 126.8 352.0L 137.1 328.1L 114.8 345.6L 121.8 327.3L 103.4 338.7L 117.1 316.1L 92.6 331.2L 102.1 314.0L 82.3 323.2L 99.3 302.4L 72.8 314.7L 84.8 298.8L 63.9 305.8L 83.8 287.0L 55.8 296.4L 70.0 282.0L 48.4 286.7L 71.0 270.3L 41.9 276.6L 58.1 264.0L 36.2 266.3L 61.0 252.5L 31.3 255.6L 49.2 245.0L 27.2 244.8L 53.9 233.8L 24.1 233.7L 43.5 225.2L 21.8 222.6L 50.0 214.6L 20.5 211.3L 41.0 205.1L 20.0 200.0L 49.2 195.1L 20.5 188.7L 41.8 184.8L 21.8 177.4L 51.6 175.8L 24.1 166.3L 45.9 164.8L 27.2 155.2L 57.1 156.8L 31.3 144.4L 53.3 145.4L 36.2 133.7L 65.6 138.5L 41.9 123.4L 63.7 126.8L 48.4 113.3L 77.1 121.2L 55.8 103.6L 77.1 109.4L 63.9 94.2L 91.3 105.1L 72.8 85.3L 93.2 93.4L 82.3 76.8L 107.9 90.5L 92.6 68.8L 111.7 79.1L 103.4 61.3L 126.9 77.7L 114.8 54.4L 132.5 66.7L 126.8 48.0L 147.7 66.7L 139.2 42.3L 155.1 56.4L 152.1 37.1L 170.2 57.9L 165.3 32.6L 179.2 48.4L 178.9 28.8L 194.0 51.3L 192.8 25.7L 204.4 42.7L 206.9 23.2L 218.6 47.1L 221.2 21.4L 230.3 39.6L 235.6 20.4L 243.7 45.2L 250.0 20.0L 256.6 38.9L 264.4 20.4L 268.9 45.8L 278.8 21.4L 282.7 40.8L 293.1 23.2L 293.8 48.9L 307.2 25.7L 308.3 45.2L 321.1 28.8L 318.1 54.3L 334.7 32.6L 333.0 52.1L 347.9 37.1L 341.2 62.0L 360.8 42.3L 356.4 61.3L 373.2 48.0L 362.9 71.9L 385.2 54.4L 378.2 72.7L 396.6 61.3L 382.9 83.9L 407.4 68.8L 397.9 86.0L 417.7 76.8L 400.7 97.6L 427.2 85.3L 415.2 101.2L 436.1 94.2L 416.2 113.0L 444.2 103.6L 430.0 118.0L 451.6 113.3L 429.0 129.7L 458.1 123.4L 441.9 136.0L 463.8 133.7L 439.0 147.5L 468.7 144.4L 450.8 155.0L 472.8 155.2L 446.1 166.2L 475.9 166.3L 456.5 174.8L 478.2 177.4L 450.0 185.4L 479.5 188.7L 459.0 194.9 Z" fill="url(#bubbleGrad)" stroke="url(#strokeGrad)" stroke-width="6" stroke-linejoin="round" />
+            </svg>
+
+            <!-- Overlay Teks -->
+            <div class="relative z-10 w-full h-full flex flex-col justify-center text-center px-10 md:px-14 py-6">
+                <!-- Close Button -->
+                <button @click="showDialog = false"
+                    class="absolute top-4 right-8 text-4xl font-black text-red-950/80 hover:text-red-600 transition-colors">&times;</button>
+                <h4 class="font-fredoka text-2xl md:text-3xl text-brand-blue mb-2 border-b-4 border-brand-blue/10 pb-1.5 font-bold">
+                    Nilai: Berbagi Kebahagiaan</h4>
+                <p class="font-bold text-sm md:text-base lg:text-lg leading-relaxed text-black">
+                    {{ playerName }} berhasil Berbagi Kebahagiaan hari ini! Lewat masakan koki hero yang dibuat dengan kekuatan kerja keras, ia menyaksikan badmood pelanggan disebabkan kelaparan berubah seketika menjadi senyum kebahagiaan setelah memakannya!
+                </p>
+            </div>
+        </div>
+
+        <!-- Tombol Kontrol Bawah -->
+        <div class="absolute bottom-8 left-0 right-0 w-full flex justify-between items-start px-8 md:px-16 z-30">
+            <button @click="goBack"
+                class="font-fredoka text-xl md:text-2xl bg-brand-yellow text-brand-blue px-10 py-4 rounded-full shadow-[0_8px_0_#c28213] active:translate-y-2 active:shadow-none transition-all border-4 border-brand-yellow flex items-center gap-2">
+                &lt; Kembali
+            </button>
+            <button v-if="showDialog" @click="goToNext"
+                class="font-fredoka text-xl md:text-2xl bg-brand-yellow text-brand-blue px-10 py-4 rounded-full shadow-[0_8px_0_#c28213] active:translate-y-2 active:shadow-none transition-all animate-bounce-in border-4 border-brand-yellow flex items-center gap-2">
+                Lanjut ke Quiz &gt;
+            </button>
+        </div>
+    </div>
+    <script src="js/4_jurnal_sore.js"></script>
+</body>
+
+</html>

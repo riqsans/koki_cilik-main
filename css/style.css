@@ -1,0 +1,216 @@
+/* style.css - Tempat Asyiraaf mengatur styling khusus di luar Tailwind */
+
+/* Mengunci paksa seluruh pergerakan halaman agar layaknya aplikasi Native */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden !important; 
+    touch-action: none; /* Mencegah layar tertarik di perangkat layar sentuh/trackpad */
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Mengamankan efek fokus biru bawaan browser yang mengganggu */
+input:focus, button:focus {
+    outline: none;
+}
+
+/* Animasi Koki Mengambang untuk Dialog Intro */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Animasi Berkilau Keemasan untuk Atribut Koki (Topi & Baju) */
+@keyframes shimmerGlow {
+    0%, 100% {
+        filter: brightness(1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.4));
+    }
+    50% {
+        filter: brightness(1.35) drop-shadow(0 0 20px rgba(242, 169, 34, 0.8));
+    }
+}
+
+.animate-shimmer {
+    animation: shimmerGlow 2s infinite ease-in-out;
+}
+
+/* Animasi Bernafas Karakter Utama (Idle Animation) */
+@keyframes breath {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-6px) scale(1.02);
+    }
+}
+
+.animate-breath {
+    animation: breath 3s ease-in-out infinite;
+}
+
+/* Animasi Bernafas Normal Tanpa TranslateX-50% (untuk HUD Avatar) */
+@keyframes breath-normal {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-6px) scale(1.02);
+    }
+}
+
+.animate-breath-normal {
+    animation: breath-normal 3s ease-in-out infinite;
+}
+
+/* Efek Teks 3D Kartun/Game (Bebelac Style) */
+.title-3d {
+    font-family: 'Fredoka', sans-serif;
+    color: #FFFFFF;
+    text-shadow: 
+        -4px -4px 0 #2B2A7A,  
+         4px -4px 0 #2B2A7A,
+        -4px  4px 0 #2B2A7A,
+         4px  4px 0 #2B2A7A,
+         0px  8px 0 #c28213,
+         0px  12px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* Efek Teks 3D Comic Premium */
+.comic-title {
+    position: relative;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    display: inline-block;
+    transform: skewX(-8deg) rotate(-2deg);
+    color: #FFFFFF;
+    -webkit-text-fill-color: #FFFFFF;
+    margin: 0;
+    padding: 0;
+    z-index: 10;
+}
+
+.comic-title::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    -webkit-text-stroke: 6px #F2A922; /* Outline kuning-emas cerah */
+    -webkit-text-fill-color: transparent;
+    pointer-events: none;
+}
+
+.comic-title::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    -webkit-text-stroke: 10px #F2A922; /* Blok 3D kuning-emas cerah */
+    -webkit-text-fill-color: #F2A922;
+    text-shadow: 
+        0px 2px 0 #F2A922,
+        0px 4px 0 #F2A922,
+        0px 6px 0 #F2A922,
+        0px 8px 0 #F2A922,
+        0px 10px 15 rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}
+
+/* Subtitle 3D Comic Premium */
+.comic-subtitle {
+    position: relative;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    display: inline-block;
+    color: #FFFFFF;
+    -webkit-text-fill-color: #FFFFFF;
+    margin: 0;
+    padding: 0;
+    z-index: 10;
+}
+
+.comic-subtitle::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    -webkit-text-stroke: 4px #F2A922; /* Outline kuning cerah yang lebih tipis */
+    -webkit-text-fill-color: transparent;
+    pointer-events: none;
+}
+
+.comic-subtitle::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    -webkit-text-stroke: 6px #F2A922; /* Blok kuning cerah yang lebih tipis */
+    -webkit-text-fill-color: #F2A922;
+    text-shadow: 
+        0px 1px 0 #F2A922,
+        0px 2px 0 #F2A922,
+        0px 3px 0 #F2A922,
+        0px 5px 10px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}
+
+.subtitle-3d {
+    font-family: 'Fredoka', sans-serif;
+    color: #FFFFFF;
+    text-shadow: 
+        -2px -2px 0 #2B2A7A,  
+         2px -2px 0 #2B2A7A,
+        -2px  2px 0 #2B2A7A,
+         2px  2px 0 #2B2A7A,
+         0px  4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Animasi Aura Listrik/Petir Menyala (Kuning Oren) untuk Outline Level Box */
+@keyframes crackle {
+    0%, 100%, 30%, 34%, 70%, 74%, 90%, 92% {
+        box-shadow: 
+            0 0 6px 1px rgba(242, 169, 34, 0.6),
+            0 0 15px 3px rgba(255, 159, 67, 0.4),
+            inset 0 0 6px rgba(242, 169, 34, 0.5);
+        border-color: #F2A922;
+        filter: brightness(1);
+    }
+    32%, 72%, 91% {
+        box-shadow: 
+            0 0 20px 5px rgba(242, 169, 34, 0.95),
+            0 0 35px 8px rgba(255, 159, 67, 0.8),
+            inset 0 0 12px rgba(242, 169, 34, 0.8);
+        border-color: #FFEFAF;
+        filter: brightness(1.15); /* Efek petir menyambar sesaat */
+    }
+    50% {
+        box-shadow: 
+            0 0 4px 1px rgba(242, 169, 34, 0.4),
+            0 0 10px 2px rgba(255, 159, 67, 0.3),
+            inset 0 0 4px rgba(242, 169, 34, 0.3);
+        border-color: #D98200;
+        filter: brightness(0.95);
+    }
+}
+
+.electric-aura {
+    animation: crackle 2.5s infinite;
+}
